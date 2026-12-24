@@ -16,6 +16,7 @@ import java.util.Set;
 ///     markers-folder: Markers
 ///     activities-section: Activities
 ///     projects-folder: Projects
+///     timeline-limit: 90
 /// ```
 final class JournalExtensionFactory
     implements ExtensionFactory
@@ -24,6 +25,7 @@ final class JournalExtensionFactory
     static final String MARKERS_FOLDER = "markers-folder";
     static final String ACTIVITIES_SECTION = "activities-section";
     static final String PROJECTS_FOLDER = "projects-folder";
+    static final String TIMELINE_LIMIT = "timeline-limit";
 
     private final JournalExtension.Factory factory;
 
@@ -46,7 +48,9 @@ final class JournalExtensionFactory
             FOLDER, "Folder with daily and weekly notes; defaults to `Journal`.",
             MARKERS_FOLDER, "Subfolder of the journal folder with markers; defaults to `Markers`.",
             ACTIVITIES_SECTION, "Section in daily notes with activities; defaults to `Activities`.",
-            PROJECTS_FOLDER, "Folder with project documents; defaults to `Projects`."
+            PROJECTS_FOLDER, "Folder with project documents; defaults to `Projects`.",
+            TIMELINE_LIMIT, "Default number of days from today to include in timelines; " +
+                            "defaults to `90`. A negative value means: no limit."
         );
     }
 

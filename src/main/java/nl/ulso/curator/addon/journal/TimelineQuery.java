@@ -20,12 +20,14 @@ public class TimelineQuery
 {
     private final Journal journal;
     private final NewDayAlarm newDayAlarm;
+    private final JournalSettings settings;
 
     @Inject
-    TimelineQuery(Journal journal, NewDayAlarm newDayAlarm)
+    TimelineQuery(Journal journal, NewDayAlarm newDayAlarm, JournalSettings settings)
     {
         this.journal = journal;
         this.newDayAlarm = newDayAlarm;
+        this.settings = settings;
     }
 
     @Override
@@ -45,7 +47,8 @@ public class TimelineQuery
     public Map<String, String> supportedConfiguration()
     {
         return Map.of("document", "Name of the document; defaults to the current document",
-            "limit", "Number of days from today to include; defaults to all available"
+            "limit", "Number of days from today to include; defaults to the extension's " +
+                     "`timeline-limit` setting. A negative value means: no limit."
         );
     }
 
@@ -81,6 +84,6 @@ public class TimelineQuery
 
     private int resolveDaysFromToday(QueryDefinition definition)
     {
-        return definition.configuration().integer("limit", -1);
+        return definition.configuration().integer("limit", settings.timelineLimit());
     }
 }

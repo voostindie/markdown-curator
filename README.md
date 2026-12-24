@@ -367,11 +367,14 @@ extensions:
     markers-folder: Markers         # Where marker descriptions are kept
     activities-section: Activities  # Name of the section with the outline
     projects-folder: Projects       # Where project notes are kept
+    timeline-limit: 90              # Default number of days in a timeline; negative: no limit
 ```
 
 #### `timeline`
 
 The `timeline` query generates a timeline on a certain topic; by default, this is the page the timeline query is added to. The timeline is sorted by date, newest first. Each entry for the selected topic contains the context from the daily journal, similar to how Logseq does it.
+
+By default, the timeline only includes entries from the last 90 days, as set by the extension's `timeline-limit` setting. Override it per query with `limit`; a negative value includes all entries.
 
 ### `marked`
 
