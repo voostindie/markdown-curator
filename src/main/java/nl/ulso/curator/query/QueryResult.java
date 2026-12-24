@@ -25,6 +25,12 @@ public interface QueryResult
         CENTER
     }
 
+    /// @return whether this result represents an error, as created by [#error(String)].
+    default boolean isError()
+    {
+        return false;
+    }
+
     /// @return a [String] result; an empty result if the output is blank.
     static QueryResult string(String output)
     {

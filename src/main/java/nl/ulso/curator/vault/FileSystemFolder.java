@@ -2,6 +2,8 @@ package nl.ulso.curator.vault;
 
 import java.util.*;
 
+import static java.text.Normalizer.Form.NFC;
+import static java.text.Normalizer.normalize;
 import static java.util.Collections.unmodifiableCollection;
 
 /// Represents a folder containing documents and other folders.
@@ -9,6 +11,10 @@ import static java.util.Collections.unmodifiableCollection;
 /// From the outside - the public API - this is a read-only structure. From the inside -
 /// within this package - it's mutable so that the [Vault] can apply changes it detects
 /// on disk.
+///
+/// Folder and document names are stored in Unicode NFC form; see [FileSystemVault]. Lookups by
+/// name normalize their argument to NFC as well, so that names that come from the outside - for
+/// example from macOS applications, which typically use NFD - match regardless of their form.
 ///
 public class FileSystemFolder
         implements Folder
@@ -82,7 +88,7 @@ public class FileSystemFolder
     @Override
     public Optional<Folder> folder(String name)
     {
-        return Optional.ofNullable(folders.get(name));
+        return Optional.ofNullable(folders.get(normalize(name, NFC)));
     }
 
     @Override
@@ -94,7 +100,7 @@ public class FileSystemFolder
     @Override
     public Optional<Document> document(String name)
     {
-        return Optional.ofNullable(documents.get(name));
+        return Optional.ofNullable(documents.get(normalize(name, NFC)));
     }
 
     @Override

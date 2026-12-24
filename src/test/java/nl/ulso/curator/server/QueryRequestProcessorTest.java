@@ -342,4 +342,48 @@ class QueryRequestProcessorTest
         assertThat(result.status()).isEqualTo(Status.CLIENT_ERROR);
         assertThat(result.output()).contains("Curator not found: nonexistentcurator");
     }
+
+    @Test
+    void errorResultReturnsClientErrorWithFormattedOutput()
+    {
+        curator.registerQuery(new Query()
+        {
+            @Override
+            public String name()
+            {
+                return "errorQuery";
+            }
+
+            @Override
+            public String description()
+            {
+                return "Error";
+            }
+
+            @Override
+            public Map<String, String> supportedConfiguration()
+            {
+                return Map.of();
+            }
+
+            @Override
+            public boolean isImpactedBy(Changelog changelog, QueryDefinition definition)
+            {
+                return false;
+            }
+
+            @Override
+            public QueryResult run(QueryDefinition definition)
+            {
+                return QueryResult.error("Document not found: X");
+            }
+        });
+
+        var result = processor.process(queryPath("errorQuery"), emptyDictionary(),
+            ContentNegotiation.of(MARKDOWN));
+
+        assertThat(result.status()).isEqualTo(Status.CLIENT_ERROR);
+        assertThat(result.outputFormat()).isEqualTo(MARKDOWN);
+        assertThat(result.output()).contains("formatted:markdown");
+    }
 }

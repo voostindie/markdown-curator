@@ -10,6 +10,7 @@ import nl.ulso.dictionary.Dictionary;
 import java.util.Map;
 
 import static nl.ulso.curator.query.OutputFormat.JSON;
+import static nl.ulso.curator.server.Result.clientError;
 import static nl.ulso.curator.server.Result.notAcceptable;
 import static nl.ulso.curator.server.Result.ok;
 import static nl.ulso.curator.server.Result.serverError;
@@ -23,6 +24,10 @@ import static nl.ulso.curator.vault.Document.EMPTY_DOCUMENT;
 /// The output format is negotiated against the formats the curator supports at the time of the
 /// request, which includes the formats of its active extensions; JSON is the default. If the
 /// selected format doesn't support the result of the query, the result is in Markdown instead.
+///
+/// If the query returns an error result - for example, because a document can't be found - the
+/// formatted error is returned with a client error status (400) instead of OK, so that clients
+/// can detect failure without parsing the output.
 @Singleton
 final class QueryRequestProcessor
     extends CuratorRequestProcessorTemplate
@@ -58,6 +63,10 @@ final class QueryRequestProcessor
             var definition = createQueryDefinition(query, queryParameters);
             var result = query.run(definition);
             var formatted = curator.formatResult(result, outputFormat.get());
+            if (result.isError())
+            {
+                return clientError(formatted.outputFormat(), formatted.output());
+            }
             return ok(formatted.outputFormat(), formatted.output());
         }
         catch (RuntimeException e)

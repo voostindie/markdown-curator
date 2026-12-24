@@ -16,6 +16,11 @@ public record Result(Status status, OutputFormat outputFormat, Optional<String> 
         return new Result(Status.CLIENT_ERROR, OutputFormat.MARKDOWN, Optional.of(errorMessage));
     }
 
+    public static Result clientError(OutputFormat outputFormat, String output)
+    {
+        return new Result(Status.CLIENT_ERROR, outputFormat, Optional.of(output));
+    }
+
     public static Result notFound(String errorMessage)
     {
         return new Result(Status.NOT_FOUND, OutputFormat.MARKDOWN, Optional.of(errorMessage));

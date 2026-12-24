@@ -99,4 +99,28 @@ class FolderTest
         root.removeDocument("empty");
         Assertions.assertThat(root.documents()).isEmpty();
     }
+
+    @Test
+    void documentLookupIgnoresUnicodeNormalizationForm()
+    {
+        var root = new FileSystemFolder("root");
+        // Names in the vault are in NFC form: "é" is a single code point.
+        var document = newDocument("Caf\u00e9", 0, Collections.emptyList());
+        root.addDocument(document);
+        // macOS applications typically pass NFD: "e" followed by a combining acute accent.
+        var decomposed = "Cafe\u0301";
+        softly.assertThat(root.document(decomposed)).containsSame(document);
+        softly.assertThat(root.findDocument(decomposed)).containsSame(document);
+    }
+
+    @Test
+    void folderLookupIgnoresUnicodeNormalizationForm()
+    {
+        var root = new FileSystemFolder("root");
+        var sub = root.addFolder("R\u00e9sum\u00e9s");
+        var document = newDocument("Caf\u00e9", 0, Collections.emptyList());
+        sub.addDocument(document);
+        softly.assertThat(root.folder("Re\u0301sume\u0301s")).containsSame(sub);
+        softly.assertThat(root.findDocument("Cafe\u0301")).containsSame(document);
+    }
 }
