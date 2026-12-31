@@ -1,7 +1,7 @@
 {
   "reflection": [
     {
-      "type": "org.glassfish.json.JsonProviderImpl",
+      "type": "org.eclipse.parsson.JsonProviderImpl",
       "methods": [
         {
           "name": "<init>",
