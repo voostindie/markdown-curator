@@ -169,6 +169,22 @@ A `mvn clean package` and `java -jar target/my-markdown-curator.jar` should resu
 
 > Because I have not published his library to Maven central yet, or anywhere else, you have to install this library in your local repository first. To do so: clone it and do an `mvn install`. 
 
+### Build a native executable (optional)
+
+The application can be compiled to a native executable with [GraalVM Native Image](https://www.graalvm.org/latest/reference-manual/native-image/). It launches faster and uses less memory than the same application on a JVM. The `native` profile in the `pom.xml` of the `template-application` takes care of it:
+
+- Install GraalVM 25+, for example with `sdk install java 25.6.5.1-graalce`. It doesn't have to be your default JDK.
+- Set the environment variable `GRAALVM_HOME` to its installation directory.
+- Run `mvn -Pnative clean package`. This takes a minute or so, and results in an executable in the `target` directory.
+
+A few things to know:
+
+- The configuration that Native Image needs for this library and most of its dependencies is part of this library, in `META-INF/native-image`. If your own code or its dependencies use reflection or load resources from the classpath, including JXA scripts outside the `/jxa` folder, then you have to [add configuration](https://www.graalvm.org/latest/reference-manual/native-image/metadata/) for that yourself.
+- Everything on the classpath is fixed at build time, including `logback.xml`. Changing it requires a rebuild.
+- Only the English and Dutch locales are included: `en`, `en-US`, `en-GB`, `nl`, `nl-NL` and `nl-BE`. With any other `locale` configured, dates are not formatted in that language, as they are on a JVM. To support more, change `IncludeLocales` in the `native-image.properties` of this library.
+- The maximum heap size is set to 128 MB in the profile. Override it at launch with `-Xmx`, for example `my-markdown-curator -Xmx256m`.
+- An executable only runs on the operating system and architecture it was built on.
+
 ### Create and publish a custom curator
 
 - Define a [Dagger](https://dagger.dev) `@Module` to set up the context of your curator. In the module include *at least* the `nl.ulso.curator.CuratorModule`.

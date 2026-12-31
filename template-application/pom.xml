@@ -105,4 +105,41 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Native executable, built with GraalVM Native Image: mvn -Pnative package
+             Requires the environment variable GRAALVM_HOME to point to GraalVM 25+ -->
+        <profile>
+            <id>native</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.graalvm.buildtools</groupId>
+                        <artifactId>native-maven-plugin</artifactId>
+                        <version>1.1.21</version>
+                        <executions>
+                            <execution>
+                                <id>build-native</id>
+                                <goals>
+                                    <goal>compile-no-fork</goal>
+                                </goals>
+                                <phase>package</phase>
+                            </execution>
+                        </executions>
+                        <configuration>
+                            <imageName>my-markdown-curator</imageName>
+                            <mainClass>nl.ulso.curator.Application</mainClass>
+                            <!-- Use the classes; the JAR is repackaged by Spring Boot -->
+                            <classesDirectory>${project.build.outputDirectory}</classesDirectory>
+                            <buildArgs>
+                                <buildArg>--enable-native-access=ALL-UNNAMED</buildArg>
+                                <!-- Same limit as the -Xmx128m used on the JVM -->
+                                <buildArg>-R:MaxHeapSize=128m</buildArg>
+                            </buildArgs>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

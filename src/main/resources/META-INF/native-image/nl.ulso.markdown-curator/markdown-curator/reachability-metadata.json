@@ -1,0 +1,104 @@
+{
+  "reflection": [
+    {
+      "type": "org.glassfish.json.JsonProviderImpl",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "proxy": [
+          "io.methvin.watchservice.jna.CarbonAPI"
+        ]
+      }
+    },
+    {
+      "type": "io.methvin.watchservice.jna.CFArrayRef",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "io.methvin.watchservice.jna.CFIndex",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "io.methvin.watchservice.jna.CFRunLoopRef",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "io.methvin.watchservice.jna.CFStringRef",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "io.methvin.watchservice.jna.FSEventStreamRef",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "io.methvin.watchservice.jna.CarbonAPI$FSEventStreamCallback",
+      "methods": [
+        {
+          "name": "invoke",
+          "parameterTypes": [
+            "io.methvin.watchservice.jna.FSEventStreamRef",
+            "com.sun.jna.Pointer",
+            "com.sun.jna.NativeLong",
+            "com.sun.jna.Pointer",
+            "com.sun.jna.Pointer",
+            "com.sun.jna.Pointer"
+          ]
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "bundle": "GeneralMessages"
+    },
+    {
+      "bundle": "JournalMessages"
+    },
+    {
+      "bundle": "OmniFocus"
+    },
+    {
+      "bundle": "ProjectMessages"
+    },
+    {
+      "glob": "markdown-curator.properties"
+    },
+    {
+      "glob": "jxa/*.js"
+    },
+    {
+      "glob": "logback.xml"
+    }
+  ]
+}
