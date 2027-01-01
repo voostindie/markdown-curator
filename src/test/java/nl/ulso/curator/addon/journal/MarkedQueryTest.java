@@ -123,6 +123,33 @@ class MarkedQueryTest
 
     }
 
+    /// The marker in the configuration and the one in the journal are in NFD, the document is in NFC.
+    @Test
+    void markersMatchRegardlessOfUnicodeNormalization()
+    {
+        var document = vault.addDocumentInPath("Projects/Caf\u00e9", """
+            <!--query:marked
+            markers: De\u0301cision
+            -->
+            <!--/query-->
+            """);
+        vault.addDocumentInPath("Journal/2024/2024-09-01", """
+            ## Log
+            
+            - [[Cafe\u0301]]
+                - [[De\u0301cision]] Go for it
+            """);
+        query = new MarkedQuery(JournalTest.createTestJournal(vault));
+        var result = query.run((QueryDefinition) document.fragments().get(1));
+        var output = formatterRegistry.format(result, MARKDOWN);
+        assertThat(output).isEqualTo("""
+            ## D\u00e9cision
+            
+            - Go for it
+            
+            """);
+    }
+
     private MarkedQuery createQuery()
     {
         return new MarkedQuery(journal);

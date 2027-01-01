@@ -7,9 +7,14 @@ import org.eclipse.jetty.util.Fields;
 import java.time.LocalDate;
 import java.util.*;
 
+import static java.text.Normalizer.Form.NFC;
+import static java.text.Normalizer.normalize;
 import static nl.ulso.date.LocalDates.parseDateOrNull;
 
 /// Wraps a Jetty [Fields] object as a [Dictionary].
+///
+/// Text values are normalized to Unicode NFC, like all text in the vault. Clients, especially on
+/// macOS, might send names of documents in NFD.
 final class JettyFieldsDictionary
     implements Dictionary
 {
@@ -35,7 +40,7 @@ final class JettyFieldsDictionary
     @Override
     public Optional<Object> getProperty(String name)
     {
-        return Optional.of(fields.getValuesOrEmpty(name));
+        return Optional.of(listOfStrings(name));
     }
 
     @Override
@@ -46,7 +51,7 @@ final class JettyFieldsDictionary
         {
             return defaultValue;
         }
-        return value;
+        return normalize(value, NFC);
     }
 
     @Override
@@ -93,7 +98,9 @@ final class JettyFieldsDictionary
     @Override
     public List<String> listOfStrings(String property)
     {
-        return fields.getValuesOrEmpty(property);
+        return fields.getValuesOrEmpty(property).stream()
+            .map(value -> normalize(value, NFC))
+            .toList();
     }
 
     @Override

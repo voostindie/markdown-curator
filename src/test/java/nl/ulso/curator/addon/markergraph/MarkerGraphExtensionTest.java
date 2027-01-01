@@ -270,6 +270,17 @@ class MarkerGraphExtensionTest
             .containsExactly(composed + " -- A", composed + " -- B");
     }
 
+    @Test
+    void markersMatchRegardlessOfUnicodeNormalization()
+        throws IOException
+    {
+        write("Journal/Markers/D\u00e9cision.md", SELECTED);
+        writeContacts("A", "B");
+        writeDaily(1, line("A", "De\u0301cision", "B"));
+        start();
+        assertThat(edges("A")).containsExactly("A -- B");
+    }
+
     /// Only edges between documents in the graph count, and only the documents they connect.
     @Test
     void statisticsIncludeNodesAndEdges()
@@ -378,11 +389,13 @@ class MarkerGraphExtensionTest
         throws IOException
     {
         write("Projects/Ren\u00e9.md", "");
+        write("Selector.md", "<!--query:graph\ndocument: Rene\u0301\n-->\n<!--/query-->\n");
         start();
         var changelog = update("Projects/Ren\u00e9.md", "---\nstatus: 🟢\n---\n");
         assertNoImpact(changelog);
         assertThat(changelog.changesFor(MarkerGraphUpdate.class)).isEmpty();
-        assertThat(isImpacted(changelog, "Rene\u0301")).isTrue();
+        var selector = (QueryDefinition) document("Selector").fragments().get(1);
+        assertThat(curator.query("graph").isImpactedBy(changelog, selector)).isTrue();
         assertThat(graph("Ren\u00e9")).contains("classDef c1 stroke:green");
         assertThat(edges("Ren\u00e9")).isEmpty();
     }

@@ -4,6 +4,8 @@ import nl.ulso.dictionary.Dictionary;
 
 import java.util.*;
 
+import static java.text.Normalizer.Form.NFC;
+import static java.text.Normalizer.normalize;
 import static java.util.Collections.emptyList;
 import static java.util.Objects.requireNonNull;
 import static nl.ulso.emoji.EmojiStripper.stripEmojisFrom;
@@ -79,9 +81,16 @@ public final class Document
         return frontMatter.dictionary().string("title", name);
     }
 
+    /// Creates a document from lines of text. All text is normalized to Unicode NFC, the same form
+    /// the vault uses for names. That way links, front matter and query configurations always match
+    /// the names of documents, no matter how their text was entered.
+    ///
+    /// This is cheap: a line that is in NFC already, which is practically always the case, is not
+    /// copied; [java.text.Normalizer] returns the same instance.
     static Document newDocument(String name, long lastModified, List<String> lines)
     {
-        return new DocumentParser(name, lastModified, lines).parse();
+        var normalizedLines = lines.stream().map(line -> normalize(line, NFC)).toList();
+        return new DocumentParser(name, lastModified, normalizedLines).parse();
     }
 
     public Folder folder()

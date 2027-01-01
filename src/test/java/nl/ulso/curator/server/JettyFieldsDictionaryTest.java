@@ -69,6 +69,18 @@ class JettyFieldsDictionaryTest
     }
 
     @Test
+    void textIsNormalized()
+    {
+        var fields = new Fields();
+        fields.put("document", "Rene\u0301");
+        var dictionary = new JettyFieldsDictionary(fields);
+
+        assertThat(dictionary.string("document", null)).isEqualTo("Ren\u00e9");
+        assertThat(dictionary.listOfStrings("document")).containsExactly("Ren\u00e9");
+        assertThat(dictionary.getProperty("document")).contains(List.of("Ren\u00e9"));
+    }
+
+    @Test
     void integer()
     {
         var fields = new Fields();

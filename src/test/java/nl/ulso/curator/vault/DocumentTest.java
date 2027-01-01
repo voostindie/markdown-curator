@@ -76,6 +76,39 @@ class DocumentTest
         assertThat(document.title()).isEqualTo("Title");
     }
 
+    /// "é" can be a single character (NFC), or an "e" plus a combining accent (NFD).
+    @Test
+    void allTextIsNormalized()
+    {
+        var document = newDocument("document", 0, document("""
+            ---
+            lead: "[[Rene\u0301]]"
+            ---
+            # Cafe\u0301
+
+            Link to [[Rene\u0301]]
+
+            ```
+            Cafe\u0301
+            ```
+
+            <!--query:timeline
+            document: Rene\u0301
+            -->
+            <!--/query-->
+            """));
+        softly.assertThat(document.title()).isEqualTo("Caf\u00e9");
+        softly.assertThat(document.frontMatter().string("lead", null)).isEqualTo("[[Ren\u00e9]]");
+        softly.assertThat(document.findInternalLinks())
+            .extracting(InternalLink::targetDocument).containsExactly("Ren\u00e9");
+        var fragments = ((Section) document.fragment(1)).fragments();
+        softly.assertThat(fragments).filteredOn(CodeBlock.class::isInstance)
+            .extracting(fragment -> ((CodeBlock) fragment).code()).containsExactly("Caf\u00e9");
+        softly.assertThat(fragments).filteredOn(QueryBlock.class::isInstance)
+            .extracting(fragment -> ((QueryBlock) fragment).configuration().string("document", null))
+            .containsExactly("Ren\u00e9");
+    }
+
     @Test
     void fullDocument()
     {

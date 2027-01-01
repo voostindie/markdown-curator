@@ -13,8 +13,6 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Stream;
 
-import static java.text.Normalizer.Form.NFC;
-import static java.text.Normalizer.normalize;
 import static java.util.HashSet.newHashSet;
 import static java.util.stream.Collectors.toCollection;
 import static nl.ulso.curator.change.Change.*;
@@ -207,20 +205,11 @@ final class DefaultMarkerGraph
             daily.markedLinesFor(sourceName, Set.of(markerName), false).values().stream()
                 .flatMap(Collection::stream)
                 .flatMap(line -> extractInternalLinkTargetNamesFrom(line.line()).stream())
-                .map(DefaultMarkerGraph::normalizeName)
-                .filter(targetName -> !targetName.equals(normalizeName(sourceName)))
+                .filter(targetName -> !targetName.equals(sourceName))
                 .filter(targetName -> !targetName.equals(markerName))
-                .forEach(targetName ->
-                    edges.add(edgeBetween(normalizeName(sourceName), targetName)));
+                .forEach(targetName -> edges.add(edgeBetween(sourceName, targetName)));
         }
         return edges;
-    }
-
-    /// The vault stores the names of documents in NFC, but links in text can be in any form. For
-    /// example, "é" can also be an "e" plus a combining accent.
-    private static String normalizeName(String name)
-    {
-        return normalize(name, NFC);
     }
 
     @Override

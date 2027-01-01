@@ -10,8 +10,6 @@ import java.util.Map;
 import java.util.Set;
 
 import static java.lang.Math.max;
-import static java.text.Normalizer.Form.NFC;
-import static java.text.Normalizer.normalize;
 import static nl.ulso.curator.query.QueryResult.error;
 import static nl.ulso.curator.query.QueryResult.string;
 
@@ -56,7 +54,7 @@ final class MarkerGraphQuery
     @Override
     public boolean isImpactedBy(Changelog changelog, QueryDefinition definition)
     {
-        var documentName = normalize(resolveDocumentName(definition), NFC);
+        var documentName = resolveDocumentName(definition);
         return changelog.changesFor(MarkerGraphUpdate.class).findAny().isPresent()
                || changelog.changesFor(Document.class)
                    .anyMatch(change -> change.value().name().equals(documentName));

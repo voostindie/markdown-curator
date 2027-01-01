@@ -13,7 +13,7 @@ import static java.util.stream.Collectors.toMap;
 
 /// Writes a Markdown version of a Document, with new front matter and new query outputs. Everything
 /// but the front matter and query output is written as is; there are no other changes compared to
-/// the file on disk, with one minor exception; see below.
+/// the file on disk, with two minor exceptions; see below.
 ///
 /// Things to note:
 ///
@@ -23,6 +23,8 @@ import static java.util.stream.Collectors.toMap;
 /// error.
 /// - A newline is ALWAYS written at the end of the file, even if the source document didn't have
 /// one.
+/// - All text is written in Unicode NFC, because documents are normalized when they are read. Text
+/// that was in another form on disk looks the same, but consists of different bytes.
 ///
 final class DocumentRewriter
     extends BreadthFirstVaultVisitor
