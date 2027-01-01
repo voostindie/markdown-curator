@@ -5,7 +5,10 @@ import nl.ulso.dictionary.Dictionary;
 import java.util.Map;
 
 /// Keeps track of marker journal entries.
-interface MarkerRepository
+///
+/// Other extensions read markers through the [Journal]. This interface is public only so that their
+/// change processors can require it; see [DailyRepository].
+public interface MarkerRepository
 {
     Map<String, Marker> markers();
 

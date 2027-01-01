@@ -4,7 +4,10 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 /// Keeps track of weekly journal entries.
-interface WeeklyRepository
+///
+/// Other extensions read weeklies through the [Journal]. This interface is public only so that their
+/// change processors can require it; see [DailyRepository].
+public interface WeeklyRepository
 {
     Optional<Weekly> weeklyBefore(Weekly weekly);
 

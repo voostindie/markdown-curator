@@ -7,7 +7,11 @@ import java.util.*;
 import java.util.stream.Stream;
 
 /// Keeps track of daily journal entries.
-interface DailyRepository
+///
+/// Other extensions read dailies through the [Journal]. This interface is public only so that their
+/// change processors can require it, to guarantee that they run after the journal has processed all
+/// changes to dailies; see [nl.ulso.curator.change.ChangeProcessor#requiredPayloadTypes()].
+public interface DailyRepository
 {
     Optional<Daily> latest();
 

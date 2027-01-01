@@ -243,7 +243,7 @@ As an example of a custom change processor, see the built-in `Journal` or `Proje
 
 ### Load and unload extensions at runtime
 
-Statically registered change processors and queries are fixed when the application starts. An *extension* is a set of change processors, queries, query result formatters and measurement trackers that can be loaded into and unloaded from a running curator, as configured in a document in the vault. The built-in project, journal, project journal, OmniFocus, Alfred, backlinks, directory and bilateral meetings modules are all extensions.
+Statically registered change processors and queries are fixed when the application starts. An *extension* is a set of change processors, queries, query result formatters and measurement trackers that can be loaded into and unloaded from a running curator, as configured in a document in the vault. The built-in project, journal, project journal, OmniFocus, Alfred, backlinks, directory, bilateral meetings and marker graph modules are all extensions.
 
 To enable extensions in your curator:
 
@@ -253,7 +253,7 @@ To enable extensions in your curator:
 @Provides @Named(CuratorModule.CONFIGURATION_DOCUMENT_KEY) static String configurationDocument() { return "CONFIG"; }
 ```
 
-- All built-in extensions (`project`, `journal`, `projectjournal`, `omnifocus`, `alfred`, `backlinks`, `directory` and `bilateral`) are registered by the `CuratorModule`, so there's nothing to include for those. To make a custom extension available, include its module in your curator module.
+- All built-in extensions (`project`, `journal`, `projectjournal`, `omnifocus`, `alfred`, `backlinks`, `directory`, `bilateral` and `markergraph`) are registered by the `CuratorModule`, so there's nothing to include for those. To make a custom extension available, include its module in your curator module.
 - Enable extensions in the first YAML code block (language `yaml` or `yml`) of the configuration document, either as a list of names, or as a map of names to their settings. The front matter and any other code blocks in the document are ignored, so you're free to document your configuration around it:
 
 ````markdown
@@ -695,6 +695,49 @@ extensions:
 #### `bilateral`
 
 The `bilateral` query has no configuration. It generates a table of all counterparts with the date of the last meeting, its status (okay, due or overdue) and its recurrence, oldest first.
+
+### marker graph module
+
+The marker graph module builds a graph of documents that are connected through marked lines in the journal, and draws parts of it with [Mermaid](https://mermaid.js.org).
+
+- **Nodes** are the documents in the configured folders. Documents in subfolders of these folders are considered archived; they get a style of their own.
+- **Edges** come from marked lines: lines in the journal with a marker in them, directly below a line that refers to a document. That document is connected to all documents that the marked line links to. Only markers with the property `include-in-graph: true` in their front matter count.
+
+For example, if `VIP` is such a marker, then this connects "My project" to both Alice and Bob:
+
+```markdown
+- Kickoff of [[My project]]
+    - [[VIP]] [[Alice]] and [[Bob]]
+```
+
+The marker graph is an extension named `markergraph`, which requires the `journal` extension. The `CuratorModule` makes both available; enable them in the configuration document. At least one type of node is required:
+
+```yaml
+extensions:
+  journal:
+  markergraph:
+    archived-style: stroke:gray        # Mermaid style of archived documents (default)
+    types:
+      project:
+        folder: Projects               # Folder in the root of the vault; required
+        shape: rect                    # Short name of a Mermaid shape; defaults to `rect`
+        style-property: status         # Property that selects the style of a document
+        styles:                        # Mermaid styles, by value of that property
+          🟢: stroke:green
+          🔴: stroke:red
+        default-style: stroke:purple   # Used if there is no style for the value
+      contact:
+        folder: Contacts
+        shape: stadium
+```
+
+#### `graph`
+
+The `graph` query draws the graph around a document. It has these settings, all optional:
+
+- `document`: the document to start with; defaults to the current document.
+- `depth`: the number of edges to follow from the document; defaults to 1.
+- `exclude`: a list of types of nodes to leave out.
 
 ## Reminders
 

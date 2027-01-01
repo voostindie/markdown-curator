@@ -3,6 +3,7 @@ package nl.ulso.curator.addon.bilateral;
 import jakarta.inject.Inject;
 import nl.ulso.curator.extension.ExtensionScope;
 import nl.ulso.curator.addon.journal.Daily;
+import nl.ulso.curator.addon.journal.DailyRepository;
 import nl.ulso.curator.addon.journal.Journal;
 import nl.ulso.curator.change.*;
 
@@ -61,7 +62,7 @@ final class DefaultBilateralMeetingRepository
     @Override
     public Set<Class<?>> requiredPayloadTypes()
     {
-        return Set.of(CounterpartRepository.class);
+        return Set.of(CounterpartRepository.class, DailyRepository.class);
     }
 
     @Override

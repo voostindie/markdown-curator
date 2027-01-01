@@ -7,8 +7,12 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Stream;
 
-/// Overarching interface that gives access to journal capabilities. This is the only public
-/// interface in the module.
+/// Overarching interface that gives access to journal capabilities. This is the only interface in
+/// the module for other extensions to use.
+///
+/// Change processors that read from the journal must require the repository for the data they use,
+/// so that they run after the journal is updated: the [DailyRepository], [WeeklyRepository] or
+/// [MarkerRepository].
 public interface Journal
 {
     /// @return the latest daily entry in the journal, if any.

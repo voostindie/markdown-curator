@@ -11,6 +11,7 @@ import nl.ulso.curator.addon.backlink.BacklinkExtensionModule;
 import nl.ulso.curator.addon.bilateral.BilateralMeetingExtensionModule;
 import nl.ulso.curator.addon.directory.DirectoryExtensionModule;
 import nl.ulso.curator.addon.journal.JournalExtensionModule;
+import nl.ulso.curator.addon.markergraph.MarkerGraphExtensionModule;
 import nl.ulso.curator.addon.omnifocus.OmniFocusExtensionModule;
 import nl.ulso.curator.addon.project.ProjectExtensionModule;
 import nl.ulso.curator.addon.projectjournal.ProjectJournalExtensionModule;
@@ -47,8 +48,9 @@ import java.util.Set;
 /// [ExtensionFactory]s. Extensions are sets of change processors, queries, query result formatters
 /// and trackers that are loaded and unloaded at runtime, as configured in the first YAML code block
 /// of the configuration document. See [ExtensionFactory]. All built-in extensions (`project`,
-/// `journal`, `projectjournal`, `omnifocus`, `alfred`, `backlinks`, `directory` and `bilateral`) are
-/// registered by this module; they only have to be enabled in the configuration document.
+/// `journal`, `projectjournal`, `omnifocus`, `alfred`, `backlinks`, `directory`, `bilateral` and
+/// `markergraph`) are registered by this module; they only have to be enabled in the configuration
+/// document.
 /// The same code block holds the settings of the curator itself, like the `delay` before queries
 /// run after a change, and the `locale` for translations in query output.
 /// - Include other modules and their configurations to extend the functionality of the curator.
@@ -61,7 +63,8 @@ import java.util.Set;
     AlfredExtensionModule.class,
     BacklinkExtensionModule.class,
     DirectoryExtensionModule.class,
-    BilateralMeetingExtensionModule.class
+    BilateralMeetingExtensionModule.class,
+    MarkerGraphExtensionModule.class
 })
 public abstract class CuratorModule
 {

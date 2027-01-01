@@ -1,6 +1,7 @@
 package nl.ulso.curator.addon.projectjournal;
 
 import nl.ulso.curator.addon.journal.Daily;
+import nl.ulso.curator.addon.journal.DailyRepository;
 import nl.ulso.curator.addon.journal.Journal;
 import nl.ulso.curator.addon.project.*;
 import nl.ulso.curator.change.*;
@@ -77,6 +78,12 @@ abstract class ProjectJournalAttributeValueProducer
     public final Set<Class<?>> producedPayloadTypes()
     {
         return Set.of(ProjectAttributeValue.class);
+    }
+
+    @Override
+    public final Set<Class<?>> requiredPayloadTypes()
+    {
+        return Set.of(DailyRepository.class);
     }
 
     /// Forces a complete reload of all attribute values tracked by this producer. This method is
