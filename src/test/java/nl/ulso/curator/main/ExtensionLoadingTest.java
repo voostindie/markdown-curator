@@ -822,7 +822,7 @@ class ExtensionLoadingTest
         var output = runConfigurationQuery();
         softly.assertThat(output).contains("- 🟢 **recorder**: Stub");
         softly.assertThat(output).contains("    - settings:\n        - `folder`: Setting folder\n");
-        softly.assertThat(output).contains("- ⚪️️**query**: Stub");
+        softly.assertThat(output).contains("- ⚪️ **query**: Stub");
         softly.assertThat(output).contains("- 🔴 **bogus**");
         softly.assertThat(output).contains("    - not loaded: Unknown extension.");
         softly.assertThat(output).contains("- 🔴 **consumer**: Stub");

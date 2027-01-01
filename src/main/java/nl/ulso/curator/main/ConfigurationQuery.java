@@ -177,7 +177,7 @@ final class ConfigurationQuery
         {
             return "🔴 ";
         }
-        return active ? "🟢 " : "⚪️️";
+        return active ? "🟢 " : "⚪️ ";
     }
 
     private void appendQueries(StringBuilder builder)
