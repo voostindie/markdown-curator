@@ -44,19 +44,17 @@ final class MermaidDiagram
             for (var node : level)
             {
                 expanded.add(node);
-                for (var neighbor : graph.neighborsOf(node))
-                {
-                    if (expanded.contains(neighbor)
-                        || excludedTypeNames.contains(neighbor.type().name()))
+                graph.neighborsOf(node).stream()
+                    .filter(neighbor -> !expanded.contains(neighbor))
+                    .filter(neighbor -> !excludedTypeNames.contains(neighbor.type().name()))
+                    .forEach(neighbor ->
                     {
-                        continue;
-                    }
-                    lines.add(new Line(node, neighbor));
-                    if (nodes.add(neighbor))
-                    {
-                        nextLevel.add(neighbor);
-                    }
-                }
+                        lines.add(new Line(node, neighbor));
+                        if (nodes.add(neighbor))
+                        {
+                            nextLevel.add(neighbor);
+                        }
+                    });
             }
             level = nextLevel;
         }

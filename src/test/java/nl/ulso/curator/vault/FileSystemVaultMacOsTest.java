@@ -13,7 +13,6 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.TimeUnit;
 
 import static java.util.stream.Collectors.toSet;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,7 +26,6 @@ import static org.awaitility.Awaitility.await;
 @EnabledOnOs({OS.MAC})
 class FileSystemVaultMacOsTest
 {
-    private static final int WATCHER_INITIALIZATION_TIME_MILLISECONDS = 250;
     private static final Duration MAXIMUM_WAIT_TIME = Duration.ofSeconds(5);
 
     @TempDir
@@ -39,7 +37,7 @@ class FileSystemVaultMacOsTest
 
     @BeforeEach
     void watchVault()
-        throws IOException, InterruptedException
+        throws IOException
     {
         Files.createDirectory(vaultRoot.resolve("Actors"));
         Files.writeString(vaultRoot.resolve("Actors/Daniel Craig.md"), "");
@@ -48,8 +46,24 @@ class FileSystemVaultMacOsTest
         vault.setVaultChangedCallback(changes::add);
         watcher = Thread.ofPlatform().start(vault::watchForChanges);
         // Needed because of https://github.com/gmethvin/directory-watcher/issues/87
-        // We must give the watcher time to finish initializing, or else we'll miss events
-        TimeUnit.MILLISECONDS.sleep(WATCHER_INITIALIZATION_TIME_MILLISECONDS);
+        // We must wait for the watcher to finish initializing, or else we'll miss events
+        awaitWatcher();
+    }
+
+    /// Changes a probe file until the watcher reports it, then removes all traces of it.
+    private void awaitWatcher()
+        throws IOException
+    {
+        var probe = vaultRoot.resolve("Probe.md");
+        await().atMost(MAXIMUM_WAIT_TIME).until(() ->
+        {
+            Files.writeString(probe, "");
+            return !changes.isEmpty();
+        });
+        Files.delete(probe);
+        await().atMost(MAXIMUM_WAIT_TIME).until(() ->
+            describeChanges().contains("DELETE Probe"));
+        changes.clear();
     }
 
     @AfterEach

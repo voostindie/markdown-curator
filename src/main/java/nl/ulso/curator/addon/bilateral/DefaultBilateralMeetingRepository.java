@@ -184,7 +184,7 @@ final class DefaultBilateralMeetingRepository
         entries.sort(
             Map.Entry.<Counterpart, LocalDate>comparingByValue()
                 .thenComparing(Map.Entry.comparingByKey()));
-        var result = new LinkedHashMap<Counterpart, LocalDate>(map.size());
+        var result = LinkedHashMap.<Counterpart, LocalDate>newLinkedHashMap(map.size());
         for (var entry : entries)
         {
             result.put(entry.getKey(), entry.getValue());

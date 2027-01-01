@@ -26,6 +26,7 @@ abstract class OrganizationalUnitProcessor<E>
         return Set.of(OrganizationalUnit.class, Role.class);
     }
 
+    @Override
     protected final void entityCreated(E newEntity, ChangeCollector collector)
     {
         var temp = new TemporaryUnit(resolveDocumentFrom(newEntity));
@@ -118,7 +119,7 @@ abstract class OrganizationalUnitProcessor<E>
     private class RolesFinder
         extends BreadthFirstVaultVisitor
     {
-        private static final Pattern ROLE_PATTERN = Pattern.compile("^- (.*?):(.*?)$");
+        private static final Pattern ROLE_PATTERN = Pattern.compile("^- ([^:]*):(.*)$");
 
         private final OrganizationalUnit unit;
         private final Set<Role> roles;

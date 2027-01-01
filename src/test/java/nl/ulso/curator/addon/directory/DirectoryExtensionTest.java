@@ -92,10 +92,10 @@ class DirectoryExtensionTest
         write("Groups/Team A.md", "");
         write("Contacts/Alice.md", "");
         write("Status.md", QUERY.formatted("configuration"));
-        var curator = DaggerDirectoryExtensionTest_TestCurator.create().curator();
-        curator.run(RunMode.ONCE);
-        assertThat(curator.query("roles").description())
-            .isNotEqualTo(curator.query("unknown").description());
+        var configuredCurator = DaggerDirectoryExtensionTest_TestCurator.create().curator();
+        configuredCurator.run(RunMode.ONCE);
+        assertThat(configuredCurator.query("roles").description())
+            .isNotEqualTo(configuredCurator.query("unknown").description());
         assertThat(Files.readString(vaultPath.resolve("Status.md")))
             .contains("- 🟢 **directory**");
     }
@@ -119,8 +119,8 @@ class DirectoryExtensionTest
         write("Projects/Project.md", "");
         write("Journal/2026-11-07.md", "## Activities\n\n- [[Project]]\n");
         write("Status.md", QUERY.formatted("configuration"));
-        var curator = DaggerDirectoryExtensionTest_TestCurator.create().curator();
-        curator.run(RunMode.ONCE);
+        var configuredCurator = DaggerDirectoryExtensionTest_TestCurator.create().curator();
+        configuredCurator.run(RunMode.ONCE);
         var status = Files.readString(vaultPath.resolve("Status.md"));
         assertThat(status).doesNotContain("🔴");
         for (var extension : new String[]{
