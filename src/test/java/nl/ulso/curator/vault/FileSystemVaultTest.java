@@ -1,5 +1,8 @@
 package nl.ulso.curator.vault;
 
+import com.google.common.jimfs.Configuration;
+import com.google.common.jimfs.Jimfs;
+import io.methvin.watcher.DirectoryWatcher;
 import nl.ulso.curator.change.Change;
 import org.assertj.core.api.SoftAssertions;
 import org.assertj.core.api.junit.jupiter.InjectSoftAssertions;
@@ -7,15 +10,16 @@ import org.assertj.core.api.junit.jupiter.SoftAssertionsExtension;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
+import static com.google.common.jimfs.WatchServiceConfiguration.polling;
 import static java.text.Normalizer.normalize;
 import static java.util.Collections.synchronizedList;
 import static nl.ulso.curator.change.Change.Kind.CREATE;
@@ -30,19 +34,26 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 class FileSystemVaultTest
 {
     private static final int WATCHER_INITIALIZATION_TIME_MILLISECONDS = 250;
+    private static final int WATCHER_POLLING_INTERVAL_MILLISECONDS = 10;
     private static final int FILESYSTEM_WAIT_TIME_MILLISECONDS = 500;
 
     @InjectSoftAssertions
     private SoftAssertions softly;
 
+    private FileSystem fileSystem;
     private Path testVaultRoot;
     private FileSystemVault vault;
 
     @BeforeEach
     void setUpFileSystemForTesting()
-        throws IOException
+        throws IOException, ReflectiveOperationException
     {
-        testVaultRoot = Files.createTempDirectory("macu-");
+        // By default, JimFS polls for changes every 5 seconds. That's too slow for these tests.
+        fileSystem = Jimfs.newFileSystem(Configuration.unix().toBuilder()
+            .setWatchServiceConfiguration(
+                polling(WATCHER_POLLING_INTERVAL_MILLISECONDS, TimeUnit.MILLISECONDS))
+            .build());
+        testVaultRoot = fileSystem.getPath("/vault");
         writeFile("README.md", """
             ---
             aliases: [Index, Home]
@@ -63,35 +74,32 @@ class FileSystemVaultTest
         writeFile("Actors/Ralph Fiennes.md", "");
         writeFile("Actors/Naomie Harris.md", "");
         writeFile("Actors/Judi Dench.md", "");
-        vault = new FileSystemVault(testVaultRoot);
+        vault = new FileSystemVault(testVaultRoot, Optional.of(fileSystem.newWatchService()));
+        disableFileTreeWatching(vault);
+    }
+
+    /// Forces the directory watcher to register every directory in the vault individually.
+    ///
+    /// The directory watcher first tries to watch the complete file tree at once, and falls back to
+    /// registering individual directories if the file system throws an
+    /// [UnsupportedOperationException]. JimFS doesn't support watching file trees, but instead of
+    /// throwing an exception it silently ignores the request. Without this workaround only changes
+    /// in the root of the vault are detected. The directory watcher has no API to configure this.
+    private static void disableFileTreeWatching(FileSystemVault vault)
+        throws ReflectiveOperationException
+    {
+        var watcherField = FileSystemVault.class.getDeclaredField("watcher");
+        watcherField.setAccessible(true);
+        var fileTreeSupportedField = DirectoryWatcher.class.getDeclaredField("fileTreeSupported");
+        fileTreeSupportedField.setAccessible(true);
+        fileTreeSupportedField.set(watcherField.get(vault), false);
     }
 
     @AfterEach
-    void deleteTemporaryFiles()
+    void closeFileSystem()
+        throws IOException
     {
-        deleteRecursively(testVaultRoot.toFile());
-    }
-
-    private void deleteRecursively(File directory)
-    {
-        var files = directory.listFiles();
-        if (files != null)
-        {
-            for (File file : files)
-            {
-                if (file.isDirectory())
-                {
-                    deleteRecursively(file);
-                }
-                else
-                {
-                    //noinspection ResultOfMethodCallIgnored
-                    file.delete();
-                }
-            }
-        }
-        //noinspection ResultOfMethodCallIgnored
-        directory.delete();
+        fileSystem.close();
     }
 
     @Test
@@ -201,7 +209,10 @@ class FileSystemVaultTest
                 var oldPath = testVaultRoot.resolve("Actors");
                 var newPath = testVaultRoot.resolve("People");
                 Files.move(oldPath, newPath);
-                return 10; // 1 folder, 4 files, times 2
+                // Deleted: 1 folder, 4 files. Created: 1 folder, 4 files, and the 4 files again:
+                // the directory watcher reports the files in a new directory separately, after the
+                // vault already processed the contents of that directory.
+                return 14;
             }
 
             @Override
@@ -214,7 +225,7 @@ class FileSystemVaultTest
                 softly.assertThat(changes.stream().filter(c -> c.kind() == DELETE).count())
                     .isEqualTo(5);
                 softly.assertThat(changes.stream().filter(c -> c.kind() == CREATE).count())
-                    .isEqualTo(5);
+                    .isEqualTo(9);
             }
         });
     }
@@ -287,9 +298,9 @@ class FileSystemVaultTest
      * preferred form. This is what the FileSystemVault now does when resolving folder and document
      * names.
      * <p/>
-     * Unfortunately, I cannot test folders with diacritic characters, because writing folders with
-     * diacritic characters in this test, in a temporary directory, somehow doesn't work. Files do
-     * work, and this test indeed fails if document names are not normalized.
+     * The in-memory filesystem used here keeps file names exactly as they were written, so this test
+     * indeed fails if document names are not normalized. Folders with diacritic characters are not
+     * tested.
      */
     @Test
     void handleUnicodeConsistently()
@@ -349,14 +360,18 @@ class FileSystemVaultTest
         testCase.verify(events.subList(0, expectedEventCount[0]));
     }
 
+    /// Writes the file outside the vault first and then moves it into place, so that the watcher
+    /// never sees a partially written file.
     private void writeFile(String relativePath, String content)
         throws IOException
     {
         var absolutePath = testVaultRoot.resolve(relativePath);
         Files.createDirectories(absolutePath.getParent());
-        Files.write(absolutePath, List.of(content.split(System.lineSeparator())),
+        var temporaryPath = fileSystem.getPath("/temporary-file");
+        Files.write(temporaryPath, List.of(content.split(System.lineSeparator())),
             StandardCharsets.UTF_8
         );
+        Files.move(temporaryPath, absolutePath, StandardCopyOption.REPLACE_EXISTING);
     }
 
     public interface TestCase

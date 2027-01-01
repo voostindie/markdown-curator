@@ -1,22 +1,18 @@
 package nl.ulso.curator.addon.projectjournal;
 
 import dagger.Component;
-import dagger.Module;
-import dagger.Provides;
 import jakarta.inject.Singleton;
 import nl.ulso.curator.CuratorFactory;
 import nl.ulso.curator.CuratorModule;
 import nl.ulso.curator.main.ExtensionTestHarness;
 import nl.ulso.curator.addon.journal.Journal;
 import nl.ulso.curator.addon.project.ProjectRepository;
+import nl.ulso.curator.main.MusicVaultModule;
 import org.assertj.core.api.SoftAssertions;
 import org.assertj.core.api.junit.jupiter.InjectSoftAssertions;
 import org.assertj.core.api.junit.jupiter.SoftAssertionsExtension;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-
-import java.nio.file.Path;
-import java.nio.file.Paths;
 
 /// Loads the extension(s) into a real curator, on top of the music vault.
 @ExtendWith(SoftAssertionsExtension.class)
@@ -40,7 +36,7 @@ class ProjectJournalModuleTest
     }
 
     @Singleton
-    @Component(modules = ModuleStub.class)
+    @Component(modules = {CuratorModule.class, MusicVaultModule.class})
     public interface FactoryStub
         extends CuratorFactory
     {
@@ -51,15 +47,5 @@ class ProjectJournalModuleTest
         }
 
         ExtensionTestHarness harness();
-    }
-
-    @Module(includes = CuratorModule.class)
-    static class ModuleStub
-    {
-        @Provides
-        public Path vaultPath()
-        {
-            return Paths.get("").toAbsolutePath().resolve("src/test/resources/music");
-        }
     }
 }

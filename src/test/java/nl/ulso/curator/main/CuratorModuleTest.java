@@ -1,7 +1,6 @@
 package nl.ulso.curator.main;
 
-import dagger.*;
-import dagger.Module;
+import dagger.Component;
 import jakarta.inject.Singleton;
 import nl.ulso.curator.*;
 import nl.ulso.curator.change.ChangeProcessor;
@@ -13,8 +12,6 @@ import org.assertj.core.api.junit.jupiter.SoftAssertionsExtension;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Map;
 import java.util.Set;
 
@@ -52,7 +49,7 @@ class CuratorModuleTest
     }
 
     @Singleton
-    @Component(modules = ModuleStub.class)
+    @Component(modules = {CuratorModule.class, MusicVaultModule.class})
     public interface FactoryStub
         extends CuratorFactory
     {
@@ -60,16 +57,6 @@ class CuratorModuleTest
         default String name()
         {
             return "Stub";
-        }
-    }
-
-    @Module(includes = CuratorModule.class)
-    static class ModuleStub
-    {
-        @Provides
-        public Path vaultPath()
-        {
-            return Paths.get("").toAbsolutePath().resolve("src/test/resources/music");
         }
     }
 

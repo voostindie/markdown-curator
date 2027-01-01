@@ -7,33 +7,12 @@ import jakarta.inject.Named;
 import nl.ulso.curator.CuratorModule;
 import nl.ulso.curator.query.Query;
 
-import java.nio.file.*;
-
 import static nl.ulso.curator.CuratorModule.CONFIGURATION_DOCUMENT_KEY;
 
-/**
- * Module for testing. All testing is done in memory. All files in the "music" directory from this
- * project are copied into a memory-based file system first, after which a vault is initialized
- * on top of this file system. This ensures that the real file system stays intact. The vault on
- * disk is there to make it easy to maintain and use: just fire up Obsidian on top of it.
- */
-@Module(includes = CuratorModule.class)
+/// Module for testing. All testing is done in memory; see [MusicVaultModule].
+@Module(includes = {CuratorModule.class, MusicVaultModule.class})
 abstract class MusicCuratorModule
-        extends InMemoryCuratorModule
 {
-    @Provides
-    static Path vaultPath()
-    {
-        var sourceRoot = Paths.get("").toAbsolutePath().resolve("src/test/resources/music");
-        return copyVaultToMemory(sourceRoot, "/music");
-    }
-
-    @Provides
-    static WatchService watchService(Path vaultPath)
-    {
-        return createWatchService(vaultPath);
-    }
-
     @Provides
     @Named(CONFIGURATION_DOCUMENT_KEY)
     static String configurationDocument()
