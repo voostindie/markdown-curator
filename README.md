@@ -243,7 +243,7 @@ As an example of a custom change processor, see the built-in `Journal` or `Proje
 
 ### Load and unload extensions at runtime
 
-Statically registered change processors and queries are fixed when the application starts. An *extension* is a set of change processors, queries, query result formatters and measurement trackers that can be loaded into and unloaded from a running curator, as configured in a document in the vault. The built-in project, journal, project journal, OmniFocus, Alfred and backlinks modules are all extensions.
+Statically registered change processors and queries are fixed when the application starts. An *extension* is a set of change processors, queries, query result formatters and measurement trackers that can be loaded into and unloaded from a running curator, as configured in a document in the vault. The built-in project, journal, project journal, OmniFocus, Alfred, backlinks, directory and bilateral meetings modules are all extensions.
 
 To enable extensions in your curator:
 
@@ -253,7 +253,7 @@ To enable extensions in your curator:
 @Provides @Named(CuratorModule.CONFIGURATION_DOCUMENT_KEY) static String configurationDocument() { return "CONFIG"; }
 ```
 
-- All built-in extensions (`project`, `journal`, `projectjournal`, `omnifocus`, `alfred` and `backlinks`) are registered by the `CuratorModule`, so there's nothing to include for those. To make a custom extension available, include its module in your curator module.
+- All built-in extensions (`project`, `journal`, `projectjournal`, `omnifocus`, `alfred`, `backlinks`, `directory` and `bilateral`) are registered by the `CuratorModule`, so there's nothing to include for those. To make a custom extension available, include its module in your curator module.
 - Enable extensions in the first YAML code block (language `yaml` or `yml`) of the configuration document, either as a list of names, or as a map of names to their settings. The front matter and any other code blocks in the document are ignored, so you're free to document your configuration around it:
 
 ````markdown
@@ -646,6 +646,55 @@ extensions:
 #### `backlinks`
 
 The `backlinks` query generates a list of links to all documents that link to the selected document, sorted by name, ignoring emojis. The selected document defaults to the document the query is in; use the `document` setting to select another one.
+
+### Directory module
+
+The Directory module maintains a directory of contacts, teams and third parties. Every document directly in one of the configured folders is a contact, a team or a third party.
+
+Teams and third parties are organizational units if they have a parent, roles, or both:
+
+- The parent is the first internal link in the text at the top of the document, before the first section.
+- Roles are list items in the contacts section (a level 2 header) of the form `- Role: [[Contact]]`.
+
+The directory is an extension named `directory`. It requires no other extensions. The `CuratorModule` makes it available; enable it in the configuration document. All settings are optional; these are the defaults:
+
+```yaml
+extensions:
+  directory:
+    teams-folder: Teams                # Where teams are kept
+    contacts-folder: Contacts          # Where contacts are kept
+    third-parties-folder: 3rd Parties  # Where third parties are kept
+    contacts-section: Contacts         # Name of the section that lists the roles
+```
+
+#### `subteams`
+
+The `subteams` query lists all departments of the organizational unit the query is in. Set `style` to `table` to get a table instead of a list, and `roles` to a list of role names to add a column with contacts for each of them.
+
+#### `roles`
+
+The `roles` query generates a table of all roles a contact has, across all organizational units. The contact defaults to the document the query is in; use the `contact` setting to select another one.
+
+### Bilateral meetings module
+
+The Bilateral meetings module tracks when you last met your counterparts one-on-one, and when the next meeting is due. A counterpart is a contact in the directory with a specific front matter property. If the value of that property is a number, it's the recurrence of the meeting in days; otherwise the default recurrence applies. Meetings are found in the daily journal.
+
+Bilateral meetings are an extension named `bilateral`, which requires the `journal` and `directory` extensions. The `CuratorModule` makes all three available; enable them in the configuration document. All settings are optional; these are the defaults:
+
+```yaml
+extensions:
+  journal:
+  directory:
+  bilateral:
+    counterpart-property: 1-on-1    # Property that marks a contact as a counterpart
+    default-recurrence-in-days: 14  # Used if the property has no number
+    meeting-prefix: 1-on-1          # Text that meetings in the journal start with
+    due-period-in-days: 7           # Days before the end of the recurrence that a meeting is due
+```
+
+#### `bilateral`
+
+The `bilateral` query has no configuration. It generates a table of all counterparts with the date of the last meeting, its status (okay, due or overdue) and its recurrence, oldest first.
 
 ## Reminders
 

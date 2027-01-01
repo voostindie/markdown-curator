@@ -80,6 +80,12 @@
   ],
   "resources": [
     {
+      "bundle": "BilateralMeetingMessages"
+    },
+    {
+      "bundle": "DirectoryMessages"
+    },
+    {
       "bundle": "GeneralMessages"
     },
     {
